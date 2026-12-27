@@ -1,0 +1,15 @@
+{
+  "devDependencies": {
+    "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource/jersey-15": "^6.0.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && python3 -m http.server 5173 --bind 127.0.0.1",
+    "test": "tsc && node --test test.mjs",
+    "test:browser": "tsc && node --test browser.mjs"
+  }
+}

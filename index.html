@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fing Mei · Pocket Dragon</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+  <body>
+    <main>
+      <section id="garden" aria-label="Fing Mei’s garden">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div id="bubble" role="status"></div>
+        <button id="pet" class="target" aria-label="Pet Fing Mei"></button>
+        <button id="ball" class="target" aria-label="Throw or catch the ball"></button>
+        <button id="wheel" class="target" aria-label="Spin the pinwheel"></button>
+        <button id="koi" class="target" aria-label="Call the koi"></button>
+        <button id="pearl" class="target" aria-label="Catch the pearl" hidden></button>
+        <button id="lantern" class="target" aria-label="Light the lantern"></button>
+      </section>
+      <header>
+        <button id="age" title="Life and charms">
+          <canvas id="logo" width="56" height="48" aria-hidden="true"></canvas>
+          <span><span id="name">Fing Mei</span><span id="detail"></span></span>
+        </button>
+        <nav>
+          <button id="weather" aria-label="Weather and local time"></button>
+          <button id="camera" aria-label="Take a postcard" title="Take a postcard"></button>
+          <button id="settings" aria-label="Settings and debug"></button>
+        </nav>
+      </header>
+      <section id="panel" aria-label="Care">
+        <button id="prize" hidden aria-live="polite"></button>
+        <div id="hint" hidden>
+          <span id="tip"></span>
+          <progress id="wash" max="1" aria-label="Scrubbing"></progress>
+          <button id="cancel" aria-label="Put away sponge">×</button>
+        </div>
+        <div id="meters"></div>
+        <div id="actions"></div>
+      </section>
+    </main>
+    <dialog aria-labelledby="title">
+      <button id="close" aria-label="Close">×</button>
+      <h2 id="title">Fing Mei</h2>
+      <div id="tabs">
+        <button>Life</button><button>Charms</button><button>Weather</button><button>Debug</button>
+      </div>
+      <section>
+        <p id="bio"></p>
+        <div id="growth">
+          <button id="younger" aria-label="Previous form">‹</button>
+          <div>
+            <canvas id="portrait" width="154" height="118" aria-hidden="true"></canvas>
+            <div id="milestone" aria-live="polite"></div>
+          </div>
+          <button id="older" aria-label="Next form">›</button>
+        </div>
+        <div id="growthTrack" aria-hidden="true"></div>
+        <p id="next"></p>
+        <div id="previewButtons" hidden>
+          <button id="backToPet"></button>
+          <button id="tryForm" class="active">Play preview</button>
+        </div>
+        <label><input id="sound" type="checkbox" /> Sound effects</label>
+        <details>
+          <summary>Playing together</summary>
+          <p>
+            Warm, sing, polish or rock to hatch sooner. Stroke Fing Mei from ear to ear or tap the clearing to
+            call her over.
+          </p>
+          <p>
+            Drag a dumpling to her mouth or leave it on the ground. Flick the ball to her and tap it on the
+            way back. Play also throws and catches.
+          </p>
+          <p>
+            Turn the pinwheel, tug the lantern or tap the lake. When the koi splashes down, catch three
+            pearls. Give Fing Mei a moment and she’ll explore on her own.
+          </p>
+          <p>
+            Choose Clean and rub away the mud. With a keyboard, press Enter on Fing Mei to scrub and Escape to
+            stop.
+          </p>
+        </details>
+        <details>
+          <summary>Keeping her healthy</summary>
+          <p>
+            Feed and play every few hours. Naps last 90 minutes. Needs pause overnight from 10 PM to 7 AM.
+          </p>
+          <p>
+            Two waking hours with a meter below 10 can cause illness. After another 12 without medicine, your
+            dragon becomes a spirit.
+          </p>
+        </details>
+      </section>
+      <section>
+        <p id="rally"></p>
+        <div id="charms"></div>
+        <p id="charmHint"></p>
+      </section>
+      <section>
+        <p>
+          Use local weather for the scenery and Fing Mei’s outfits. Your browser shares approximate
+          coordinates with
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+          every 30 minutes while open.
+        </p>
+        <button id="locate">Use my location</button>
+        <button id="forget">Turn off</button>
+        <p id="report" role="status"></p>
+      </section>
+      <section>
+        <p>Try a separate copy. Your dragon stays on real time.</p>
+        <p id="sim"></p>
+        <label>Stage<select id="stage"></select></label>
+        <label>Weather<select id="climate"></select></label>
+        <label>Local time<select id="clock"></select></label>
+        <div id="skip"><button>+5 min</button><button>+1 hour</button><button>+1 day</button></div>
+        <div id="cases"><button>Hungry</button><button>Messy</button><button>Sick</button></div>
+        <button id="exit">Exit debug</button>
+      </section>
+    </dialog>
+    <dialog id="album" aria-labelledby="albumTitle">
+      <button id="closeAlbum" aria-label="Close postcards">×</button>
+      <h2 id="albumTitle">Postcards</h2>
+      <canvas id="postcard" role="img"></canvas>
+      <div id="photoTools">
+        <button id="keep" class="active">Keep</button>
+        <button id="download">Save PNG</button>
+        <button id="remove" hidden>Remove</button>
+      </div>
+      <p role="status" id="photoStatus"></p>
+      <div id="prints"></div>
+    </dialog>
+    <script type="module" src="dist/main.js"></script>
+  </body>
+</html>
