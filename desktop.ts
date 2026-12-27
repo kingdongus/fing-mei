@@ -97,8 +97,20 @@ function say(text: string) {
   hide = now() + 2.4;
 }
 
+let lastUpdate = 0;
+function advanceStats(t: number) {
+  // A delayed tick can span the automatic wake. Cap recovery before applying decay.
+  const wake = Math.max(lastUpdate, Math.min(nap, t));
+  stats[3] = Math.min(100, stats[3] + 4 * (wake - lastUpdate) / 60);
+  const awakeMinutes = Math.max(0, t - wake) / 60;
+  const decay = [0.3, 0.2, 0.15, 0.2];
+  stats = stats.map((value, i) => Math.max(0, value - decay[i] * awakeMinutes));
+  lastUpdate = t;
+}
+
 function choose(item: string) {
   const t = now();
+  advanceStats(t);
   if (item === "pet" && action === "play" && t < until) {
     until = t + 6;
     stats[1] = Math.min(100, stats[1] + 3);
@@ -187,14 +199,14 @@ Object.assign(window, {
   turn: (faceLeft: boolean) => left = faceLeft,
   startPet(saved?: { stats: number[]; nap: number; roam: boolean }) {
     if (saved) ({ stats, nap, roam } = saved);
-    next = now() + 15;
+    lastUpdate = now();
+    next = lastUpdate + 15;
     say("Right-click me!");
     frame();
     setInterval(frame, 1000 / 24);
     setInterval(() => { if (!info.hidden) updateInfo(); }, 1000);
     setInterval(() => {
-      const rates = nap > now() ? [0, 0, 0, 4] : [-0.3, -0.2, -0.15, -0.2];
-      stats = stats.map((v, i) => Math.min(100, Math.max(0, v + rates[i])));
+      advanceStats(now());
       save();
     }, 60000);
     save();

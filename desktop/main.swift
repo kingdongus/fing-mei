@@ -45,6 +45,7 @@ final class PetWindow: NSPanel, WKScriptMessageHandler, WKNavigationDelegate {
         let data = try! JSONSerialization.data(withJSONObject: state)
         let saved = state.isEmpty ? "null" : String(decoding: data, as: UTF8.self)
         web.evaluateJavaScript("startPet(\(saved))", completionHandler: nil)
+        updateHover()
         orderFrontRegardless()
         // Track the tail and menu even while another app has focus.
         hoverTimer?.invalidate()
@@ -83,6 +84,11 @@ final class PetWindow: NSPanel, WKScriptMessageHandler, WKNavigationDelegate {
 
     @objc private func updateHover() {
         let mouse = mouseLocationOutsideOfEventStream
+        // Match the centered canvas in ring.css, even when the pointer hasn't moved.
+        let canvas = NSRect(x: web.bounds.midX - 127.5, y: web.bounds.midY - 108,
+                            width: 255, height: 216)
+        let passThrough = !ringOpen && anchor == nil && !canvas.contains(mouse)
+        if ignoresMouseEvents != passThrough { ignoresMouseEvents = passThrough }
         let point = anchor == nil && web.bounds.contains(mouse) ? mouse : NSPoint(x: -1, y: -1)
         guard point != lastPointer else { return }
         lastPointer = point
@@ -95,6 +101,7 @@ final class PetWindow: NSPanel, WKScriptMessageHandler, WKNavigationDelegate {
         lastPointer = nil
         outsideMonitor = nil
         ringOpen = false
+        updateHover()
         web.evaluateJavaScript("showRing(false)", completionHandler: nil)
     }
 
@@ -139,6 +146,7 @@ final class PetWindow: NSPanel, WKScriptMessageHandler, WKNavigationDelegate {
         case .leftMouseUp:
             if anchor != nil && !dragged { act("pet") }
             anchor = nil
+            updateHover()
         default: super.sendEvent(event)
         }
     }
