@@ -152,6 +152,7 @@ function frame() {
   const asleep = nap > t;
   if (!ring.hidden && !asleep && ring.querySelector(":disabled")) showRing(true);
   if (ring.hidden && info.hidden && !asleep && !action && roam && t >= next) {
+    advanceStats(t);
     if (stats[3] < 15) choose("nap");
     else if (Math.random() < 0.75) choose("run");
     else choose("play");
