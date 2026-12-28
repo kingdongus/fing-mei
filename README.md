@@ -4,6 +4,17 @@ Raise a pocket dragon in a pixel-art garden by the lake. Fing Mei can play catch
 
 ![Adult Fing Mei beside the lake, with a pinwheel on her left and a ball on her right](docs/garden.png)
 
+## Desktop pet on macOS
+
+With Node.js 22+ and Xcode Command Line Tools installed, double-click **Fing Mei.command** in Finder. The launcher installs missing dependencies, builds the app and opens it. After that, open **dist/Fing Mei.app** directly or copy it to Applications. Run the launcher again after source changes.
+
+- Right-click or Control-click Fing Mei for a circle of garden buttons. Feed her, play ball, clean her, nap for 30 minutes, wake up, heal (+15 energy) or run. Right-click again or click the center to dismiss. Click during play to keep the rally going. Otherwise a click pets her.
+- Hover over her tail to see Food, Joy, Hygiene, Energy and remaining nap time.
+- Drag her to move her. **Stay Here** turns off spontaneous activities. **Roam Freely** turns them back on.
+- The dragon in the menu bar has additional controls including **Bring Home** and **Quit Fing Mei**.
+
+The desktop companion starts as an adult. She saves her meters, roaming preference and nap deadline separately from the browser garden. Needs pause while the app is closed. She never ages out or gets sick on the desktop.
+
 ## Run locally
 
 Install Node.js 22 or newer and Python 3, then run these commands from the project directory.

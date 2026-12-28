@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 import { existsSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -344,4 +344,65 @@ test("the garden in Chromium", { timeout: 90000 }, async (t) => {
     assert.ok(await page.isVisible("#keep"));
   });
   assert.deepEqual(errors, []);
+});
+
+test("desktop meters count actual nap time across minute boundaries", async (t) => {
+  const html = execFileSync(process.execPath, ["desktop/pack.mjs"], { encoding: "utf8", maxBuffer: 8 << 20 });
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+  async function simulate(transitions, nap = 0, energy = 40) {
+    const page = await browser.newPage();
+    await page.evaluate(() => {
+      window.webkit = { messageHandlers: { pet: { postMessage(data) {
+        if (data.stats) window.saved = structuredClone(data.stats);
+      } } } };
+    });
+    await page.setContent(html);
+    const result = await page.evaluate(({ transitions, nap, energy }) => {
+      let seconds = 0, tick;
+      Date.now = () => (10000 + seconds) * 1000;
+      window.setInterval = (callback, ms) => { if (ms === 60000) tick = callback; };
+      window.startPet({ stats: [80, 75, 90, energy], nap, roam: false });
+      for (seconds = 1; seconds <= 120; seconds++) {
+        if (transitions.includes(seconds)) window.choose("nap");
+        if (seconds % 60 === 0) tick();
+      }
+      return window.saved.map(value => Number(value.toFixed(6)));
+    }, { transitions, nap, energy });
+    await page.close();
+    return result;
+  }
+  const expected = [79.55, 74.7, 89.775, 41.7];
+  assert.deepEqual(await simulate([10, 40]), expected);
+  assert.deepEqual(await simulate([50, 80]), expected);
+  // A restored nap ends 30 seconds after launch. Excess recovery is lost at 100.
+  assert.deepEqual(await simulate([], 10030, 99), [...expected.slice(0, 3), 99.7]);
+});
+
+test("roaming uses recovered energy when a restored nap ends", async (t) => {
+  const html = execFileSync(process.execPath, ["desktop/pack.mjs"], { encoding: "utf8", maxBuffer: 8 << 20 });
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
+  await page.evaluate(() => {
+    window.webkit = { messageHandlers: { pet: { postMessage(data) {
+      if (data.stats) window.saved = structuredClone(data);
+    } } } };
+  });
+  await page.setContent(html);
+  await page.evaluate(() => {
+    Math.random = () => 0.5; // Choose running so play doesn't consume energy.
+    window.startPet({ stats: [80, 75, 90, 14], nap: Date.now() / 1000 + 30, roam: true });
+  });
+  // Let the frame timer cross wake-up before the first minute tick.
+  await page.clock.runFor(30100);
+  const saved = await page.evaluate(() => {
+    window.showRing(true);
+    return window.saved;
+  });
+  assert.equal(Math.round(saved.stats[3] * 100), 1600);
+  assert.ok(saved.nap <= await page.evaluate(() => Date.now() / 1000));
+  assert.equal(await page.locator("#actions button:enabled").count(), 6);
 });
